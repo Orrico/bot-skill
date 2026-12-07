@@ -3,9 +3,10 @@
 A skill for coding agents — Claude Code and Gemini (Antigravity) — that takes
 roles on a project. Each role is a transformation of files: a manager turns a
 request into a plan and TASKs, an executor turns a TASK into code and a
-result, a reviewer turns a delivery into a review. The files live in the
-project's `.bot/` folder, outside the project's git, so the project keeps no
-trace of them.
+result, a reviewer turns a delivery into a review, a researcher turns a
+question and a hypothesis into a report. The files live in the project's
+`.bot/` folder, outside the project's git, so the project keeps no trace of
+them.
 
 ```
 /bot <project> [role+role] <request>
@@ -36,6 +37,23 @@ file: the MANAGER plans and writes TASKs, an executor carries each out, the
 REVIEWER checks each delivery, and the MANAGER validates and commits it.
 What each file holds, and how the work flows between the roles, is in
 [DESIGN.md](DESIGN.md), with the decisions in force.
+
+A research runs beside that flow, under the RESEARCHER alone. It writes the
+request with the user — a question and, apart from it, the hypothesis to
+attack, with facts that have a source and never the answer expected — and
+judges nothing. Four delegates do, each in a context of its own, in an order
+`delegate.sh` enforces:
+
+| Part | Reads | Writes |
+|---|---|---|
+| audit | the request | what its wording presupposes, pushes toward and rules out; the user answers each item before the request is confirmed |
+| skeptic | the request | the strongest case against the hypothesis, before any argument for it exists |
+| proponent, on another CLI | the request | the case for it, and bridges to fields that solve the same structure |
+| synthesis | the request, the audit, the two sides under neutral names in a drawn order | the report: each source checked, a bridge kept only with its whole dictionary |
+
+No part sees the project or another part's context: each runs in a
+temporary folder with copies of what it reads. The two sides search the web
+from there, and the synthesis opens the sources they cite.
 
 ```
 .bot/                 its own git, no remote; ignored by the project's git
