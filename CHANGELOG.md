@@ -2,6 +2,51 @@
 
 What changed in the skill, by date, and why. The commits hold the diffs.
 
+## 2026-12-07
+
+What a harvest of fifteen rounds proposed for the skill, applied at the
+user's word; the record is `measurements/2026-12-07-harvest-proposals.md`.
+
+- **`agy` without 3.8 Flash.** `agy` lists Neon, Carbon and Hydrogen alone
+  since 2026-12-03, and `delegate.sh` with `gemini-3.8-flash-high` was
+  refused in 3 s. In `models.md`, `simple` on `agy` is Hydrogen Medium, as
+  the user had it run since; `READER` has no `agy` model, so `delegate.sh`
+  refuses that call where it used to start a model that is gone; Carbon,
+  tried twice as `review-deep`, is in no tier.
+- **A review reads what an `agy` execution left under its `/tmp`.** A
+  result cites logs by a path under `/tmp`, which was a folder of the
+  execution's own; twice a review on the host read them as gone. The
+  execution's telemetry row keeps that folder (`executor_tmp`), and
+  `delegate.sh review TASK-nnn` gives the reviewer each one that still
+  exists, read-only, and says in the prompt where the result's paths are.
+- **A review goes back with `-g`.** A reviewer's mutation that did not
+  compile had to be run by the MANAGER, since a second call wrote the whole
+  review again. `delegate.sh review TASK-nnn … -g <gap>` sends the review
+  written back to complete it, REVIEWER says how, and its telemetry row
+  holds `send_back` 0 or 1. A review by kind still takes none.
+- **The MANAGER sets `delivered` when the result lands.** No role said who
+  moves the state, and `delegate.sh review` refused an `open` TASK twice.
+- **Seven checks sharpened in `roles/manager/task.md`,** each from a
+  send-back or a review's finding that a round's report traced to it, none
+  renumbered: a constant, a doc comment's list and a column as texts (2);
+  patterns and positional reads (3); each bound of a pair (7); what every
+  failure path returns (8); a stated order of checks (11); the clock a
+  dictated time is read against (14); and, in 15, a row per transition,
+  per step of a skeleton, per "after X" and per path of a flag, a dictated
+  fixture built on the real helper, a test said to fail run where it
+  fails, and the same for a send-back's gap.
+- **Temporary files in the folder the tool gives the session.** Claude Code
+  tells a delegate to keep them in its own scratch folder, against the
+  roles' `mktemp -d -p /tmp`; BASE, DEV, WRITER and REVIEWER accept either,
+  and the result or the review names the folder, so the validation removes
+  it.
+- **The reader's coverage is checked, and it reads one extract at a time.**
+  One call over 88 extracts passed `lessons.jq` with 21 candidates, 19 of
+  them from one extract; sent back to read the largest ones one at a time,
+  it gave 232 from 49. The harvest counts the candidates by source beside
+  the shape check, READER reads each extract whole before the next, and
+  the reader's send-back prompt no longer says the gap is `lessons.jq`'s.
+
 ## 2026-11-24
 
 - **`READER` runs on `claude` by default, chosen by the user.** Over the

@@ -34,6 +34,9 @@ one to fill the list.
   left a gap.
 
 ## 3. Rules
+- Read every extract whole, one at a time, and write its candidates before
+  you open the next: a batch read at once gives the lessons of one
+  conversation and leaves the others out.
 - Skip what the knowledge index already says, unless the conversation
   changes or contradicts it — then the candidate says what changed.
 - One lesson per candidate, in one sentence, in the language of the

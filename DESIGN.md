@@ -111,13 +111,19 @@ asking, inside a window of authorization, and logs each decision.
    read-only and the extracts folder writable). `delegate.sh` resolves
    tiers, `READER`, and `auto` directly from `models.md`, supports
    `-e <effort>` (`--effort`), prints token and turn usage for both CLIs,
-   and appends one JSONL record to `<root>/.bot/delegations.jsonl`.
+   and appends one JSONL record to `<root>/.bot/delegations.jsonl`. An
+   `agy` execution's row keeps the folder that was its `/tmp`
+   (`executor_tmp`), and a review of that TASK is given each one that
+   still exists, read-only: the logs a result cites are there, not under
+   the host's `/tmp`.
 9. **Send-backs and anti-loop:** 2 per TASK; 3 to 5 only on the user's word,
    never under AUTO; `delegate.sh` refuses the 6th. Each `## Send-back N`
    section begins with `Gap: <verbatim gap received>` so the reviewer sees
    what the send-back authorized. Executors and reviewers stop and report
    `blocked` (or mark not run) after two failed attempts without new
-   progress.
+   progress. A TASK's review and a reader's answer go back with `-g` too:
+   the review is completed in place, not written again, and the reader
+   keeps the candidates that stand.
 10. **Models by tier in `models.md` alone:** four execution tiers
     (`simple`, `standard`, `complex`, `deep`) and three review tiers
     (`review-check`, `review-validate`, `review-deep`), paired across CLIs

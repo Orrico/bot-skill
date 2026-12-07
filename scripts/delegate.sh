@@ -3,9 +3,11 @@
 # [-e <effort>] [-g <gap>] [-t <minutes>] [-w <dir>]... [-n] — runs a TASK's executor, a REVIEWER,
 # or a READER in claude or agy, headless, from the project's root. Without `review` or `reader`:
 # executes the TASK (-g sends it back with that gap, refused once its result holds `## Send-back 5`).
-# With `review`: reviews the delivery of a TASK in state delivered, or reviews by a kind of
-# roles/reviews/ on a subject. With `reader`: extracts conversation lessons from <folder> into
-# <folder>/candidates.json (-g redoes it with lessons.jq's errors). <model|tier|auto> accepts a
+# With `review`: reviews the delivery of a TASK in state delivered (-g sends the review written back
+# with that gap; the folder that was /tmp to each agy execution of the TASK is given to the
+# reviewer, read-only), or reviews by a kind of roles/reviews/ on a subject. With `reader`: extracts
+# conversation lessons from <folder> into <folder>/candidates.json (-g sends it back with that gap:
+# lessons.jq's errors, or the extracts it left out). <model|tier|auto> accepts a
 # literal model ID, a tier name of models.md
 # (or READER), or `auto` (reads `tier:` / `critical_zone:` from the TASK, derives from --<kind>, or
 # resolves READER). -e sets or overrides reasoning effort (low|medium|high|xhigh|max). -n resolves
@@ -52,7 +54,7 @@ while [ $# -gt 0 ]; do
     *) echo "$usage" >&2; exit 2;;
   esac
 done
-[ -z "$gap" ] || [ $mode != review ] || { echo "-g is for an execution or a reader, not a review" >&2; exit 2; }
+[ -z "$gap" ] || [ -z "$kind" ] || { echo "-g is not for a review by kind" >&2; exit 2; }
 case "$cli" in claude|agy) ;; *) echo "cli '$cli' is not claude or agy" >&2; exit 2;; esac
 
 if [ -n "$id" ]; then
@@ -62,6 +64,7 @@ if [ -n "$id" ]; then
   field() { awk '/^---$/{n++; if(n==2) exit; next} n==1' "$task" | sed -n -E "s/^$1:[[:space:]]*//p" | head -1; }
   state="$(field state)$(field estado)"
 fi
+telemetry="${BOT_TELEMETRY_LOG:-$root/.bot/delegations.jsonl}"
 
 resolve_tier() { # <tier> <cli> -> prints "model|effort|review_tier" from models.md
   awk -F'|' -v t="$1" -v c="$2" '
@@ -131,6 +134,7 @@ fi
 reviewer="$roles/BASE.md and $roles/REVIEWER.md"
 send_back="null"
 target=""
+executor_tmp="" executor_tmps=()
 case "$mode" in
   execute)
     target="$id"
@@ -158,7 +162,16 @@ case "$mode" in
       target="$id"
       case "$state" in delivered|entregue) ;; *) echo "$id is $state, not delivered" >&2; exit 2;; esac
       result="$root/.bot/tasks/$id-review.md"
+      send_back=0
       prompt="Read $roles/REVIEWER.md, then, as a delegate, review the delivery of $task in the project $root. Answer with one status line."
+      while read -r d; do if [ -d "$d" ]; then executor_tmps+=("$d"); fi; done < <(
+        jq -r --arg t "$id" 'select(.mode == "execute" and .target == $t) | .executor_tmp // empty' "$telemetry" 2>/dev/null)
+      [ ${#executor_tmps[@]} -eq 0 ] || prompt="$prompt Each agy execution of the TASK had a /tmp of its own: a path under /tmp that the result cites is under ${executor_tmps[*]} (the last is the latest run), yours to read and not to write."
+      if [ -n "$gap" ]; then
+        [ -f "$result" ] || { echo "$id has no review to send back" >&2; exit 2; }
+        send_back=1
+        prompt="$prompt Your review $result is sent back to you with this gap: $gap"
+      fi
     else
       target="--$kind $subject"
       [ -f "$roles/reviews/$kind.md" ] || { echo "no kind '$kind' in $roles/reviews/" >&2; exit 2; }
@@ -169,7 +182,7 @@ case "$mode" in
     target="$folder" send_back=0
     result="$folder/candidates.json"
     prompt="Read $roles/READER.md, $root/.bot/knowledge/INDEX.md and all .txt extracts in $folder, and write the answer to $folder/candidates.json. Follow READER.md strictly and answer with one status line."
-    [ -z "$gap" ] || send_back=1 prompt="$prompt Your previous candidates.json failed lessons.jq with these errors; rewrite it to fix them: $gap";;
+    [ -z "$gap" ] || send_back=1 prompt="$prompt Your candidates.json is sent back to you with this gap; keep the candidates that stand and correct the file: $gap";;
 esac
 
 case "$cli" in
@@ -183,9 +196,9 @@ case "$cli" in
   *) echo "cli '$cli' is not claude or agy" >&2; exit 2;;
 esac
 [ -n "$effort" ] && cmd+=(--effort "$effort")
-for d in ${dirs[@]+"${dirs[@]}"}; do cmd+=(--add-dir "$d"); done
+for d in ${dirs[@]+"${dirs[@]}"} ${executor_tmps[@]+"${executor_tmps[@]}"}; do cmd+=(--add-dir "$d"); done
 if [ "$dry_run" -eq 1 ]; then
-  echo "dry-run: $cli $model${effort:+ ($effort)}${tier:+ [$tier]} ($mode: $target)"
+  echo "dry-run: $cli $model${effort:+ ($effort)}${tier:+ [$tier]} ($mode: $target)${executor_tmps[0]:+, executor /tmp: ${executor_tmps[*]}}"
   exit 0
 fi
 command -v "$cli" >/dev/null || { echo "$cli not found in PATH" >&2; exit 2; }
@@ -240,6 +253,7 @@ if [ "$cli" = agy ]; then
     jail+=(--ro-bind "$base/mcp_config.json" ~/.gemini/config/mcp_config.json)
   fi
   for d in ${dirs[@]+"${dirs[@]}"}; do jail+=(--bind "$d" "$d"); done
+  for d in ${executor_tmps[@]+"${executor_tmps[@]}"}; do jail+=(--ro-bind "$d" "$d"); done
   if [ "$mode" != reader ]; then
     for p in "$root/.git" "$root/.bot/.git" ${dirs[@]+"${dirs[@]/%//.git}"}; do [ -e "$p" ] && jail+=(--ro-bind "$p" "$p"); done
   fi
@@ -247,6 +261,7 @@ if [ "$cli" = agy ]; then
     [ -d "$p" ] && jail+=(--tmpfs "$p")
   done
   cmd=("${jail[@]}" --unshare-all --share-net --die-with-parent --chdir "$root" "${cmd[@]}")
+  [ "$mode" != execute ] || executor_tmp="$base/tmp"
   echo "the executor's /tmp: $base/tmp"
 fi
 touch "$base/start"
@@ -312,7 +327,6 @@ else
   esac
 fi
 
-telemetry="${BOT_TELEMETRY_LOG:-$root/.bot/delegations.jsonl}"
 if [ -n "${BOT_TELEMETRY_LOG:-}" ] || [ -d "$root/.bot" ]; then
   jq -nc \
     --arg ts "$ts" \
@@ -334,11 +348,13 @@ if [ -n "${BOT_TELEMETRY_LOG:-}" ] || [ -d "$root/.bot" ]; then
     --argjson thinking "$think_tok" \
     --argjson cost_usd "$cost_usd" \
     --arg result "$res_state" \
+    --arg executor_tmp "$executor_tmp" \
     '{ts:$ts, project:$project, mode:$mode, target:$target, send_back:$send_back, cli:$cli,
       tier:(if $tier == "" then null else $tier end), model:$model,
       model_used:(if $model_used == "" then null else $model_used end),
       effort:(if $effort == "" then null else $effort end), exit:$exit, duration_s:$duration_s,
       turns:$turns, input_new:$input_new, input_cached:$input_cached, output:$output,
-      thinking:$thinking, cost_usd:$cost_usd, result:$result}' >>"$telemetry"
+      thinking:$thinking, cost_usd:$cost_usd, result:$result,
+      executor_tmp:(if $executor_tmp == "" then null else $executor_tmp end)}' >>"$telemetry"
 fi
 exit "$exit_code"

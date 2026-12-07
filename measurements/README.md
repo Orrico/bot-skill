@@ -12,6 +12,7 @@ numbers and can run the same method again. Nothing here is read by `/bot`.
 | [`2026-11-22-agy-lean.md`](2026-11-22-agy-lean.md) | fixed context of an `agy` delegate: plain vs `--disable-slash-commands` vs `bwrap` masking skills, plugins and `mcp_config.json` |
 | [`2026-11-22-base-and-writer.md`](2026-11-22-base-and-writer.md) | `BASE.md` concision pass (−33.6%) and `WRITER.md` generalization (−19.6%, zero 80-col violations across `roles/`): prose before and after |
 | [`2026-11-24-reader-cli.md`](2026-11-24-reader-cli.md) | `READER` on Haiku High vs 3.8 Flash High over the same extracts: time, tokens, cost and candidates |
+| [`2026-12-07-harvest-proposals.md`](2026-12-07-harvest-proposals.md) | send-back causes of 15 rounds since the checks became a list; one `READER` call over 88 extracts and its send-back; the prose of the files a harvest's proposals changed |
 
 ## Tools
 

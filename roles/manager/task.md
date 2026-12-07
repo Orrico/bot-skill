@@ -75,9 +75,14 @@ Files
    helper module (e.g. Rust's `tests/common/mod.rs`) in "Files".
 2. The TASK removes or changes a text (message, error code, type, field) →
    `git grep -n` it; add every writer and pinning test to "Files" with its
-   change. History misses these, and a pinning test stops the executor.
+   change. History misses these, and a pinning test stops the executor. A
+   constant raised (a version, a count, a limit), a list in a doc comment
+   and a column a rule starts to read are texts too: grep the literal, the
+   names listed, and the tests that set the column.
 3. The TASK changes what a call returns → grep every assertion on it (rows,
-   collections, store reads) and add each affected file to "Files".
+   collections, store reads) and add each affected file to "Files". A
+   field added to a type → every pattern that names all its fields; an
+   item added to a list → every read of it by position.
 4. The TASK names a command, tool setting, type, trait, macro or package
    feature → run the command on the real tool first (testing settings at
    `0` and their type maximum) and check every symbol and feature against
@@ -91,21 +96,28 @@ Tests, each in "Tests" by file and name
    a field hidden by the public API, name the exact call that observes it.
 6. A derived list → tested with two parents; one parent hides its filter.
 7. Each bound → tested at its value and one past, including after any
-   conversion that can grow the input.
-8. An arm that forwards another function's error → its own test.
+   conversion that can grow the input; of two bounds checked on one line,
+   each has its own cases.
+8. An arm that forwards another function's error → its own test. Every
+   failure path the TASK writes names what it returns, and which error
+   wins where two steps fail.
 9. A rule limiting what an action touches ("only", "alone") → a test with
    an adjacent item that must stay untouched.
 10. A rule over every X → a test with an X the setup does not already
     reach; otherwise setup hides removing the rule.
 11. A two-condition filter → for each condition, an entry that passes it
-    and fails the other.
+    and fails the other. Checks in a stated order → a case that only that
+    order answers as expected: one that fails the first and would pass
+    the second.
 12. A passed-through value → a test with a value other than the common one.
 13. A test fake → honours every argument it receives; the TASK states what
     it checks.
 14. A test or mutation asserts a text, refusal code or query/stream result
     → read the code that produces it and copy the literal, error code or
     filter rule found with `git grep`; one inferred from a type's form or
-    memory can never fail or blocks the executor.
+    memory can never fail or blocks the executor. A time a test dictates
+    → read the clock the code compares it with: a fixture made at a fixed
+    test clock is long expired to code on the real one.
 15. Each listed mutation → run against the TASK's cases before handover
     (never reasoned), verified to fail in a test (not the build), valid
     under the TASK's signatures, and non-equivalent (no redundant guard,
@@ -113,7 +125,14 @@ Tests, each in "Tests" by file and name
     Without a prototype, put a table in "Tests" mapping each condition of
     the rule (`if`, `else`, match arm, `and`, "only") to the test that
     fails without it: one row per branch, sharing a test only when it
-    drives both.
+    drives both. A type with state has a row per transition and per side
+    of each `or`; so has each step of a dictated skeleton (a wait, an
+    arm), each "after X" or "before Y" of a rule, with a case where X
+    refuses and the effect is absent, and each path that sets one flag.
+    A fixture the TASK dictates is built with the project's real helper
+    first, and a test said to fail on the current code is run there. A
+    send-back's gap that dictates code, a bound or a test gets these
+    checks before it is sent.
 
 Criteria
 16. Each criterion → exact command as run from the project's root.

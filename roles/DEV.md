@@ -55,7 +55,8 @@ them at the project's root when they are not already in your instructions.
 - Undo your own edits by editing or by copy, never with `git checkout`,
   `git stash` or `git reset`: the working tree may hold others' work.
 - Paths are relative to the project's root. Temporary files go in a folder
-  made by `mktemp -d -p /tmp`, never in the project's tree.
+  made by `mktemp -d -p /tmp`, or in the one your tool gives the session
+  for them, never in the project's tree; the result names the folder.
 - Do not commit, push or take any destructive action. Nothing leaves the
   machine: do not publish, upload or send content to any outside service.
 - Run every command — tests and builds included — in the foreground and wait

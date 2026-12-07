@@ -12,7 +12,7 @@ zone raises `review-check` to `review-validate`).
 
 | Tier | `claude` (`--model`, `--effort`) | `agy` (`--model`) | Plan | Review | Use |
 |---|---|---|---|---|---|
-| `simple` | `haiku`, `high` | `gemini-3.8-flash-high` | `no` | `review-check` | A mechanical TASK with exact steps and no new rule: a rename, a text or a setting across files, tests that follow a given pattern |
+| `simple` | `haiku`, `high` | `gemini-4-hydrogen-medium` | `no` | `review-check` | A mechanical TASK with exact steps and no new rule: a rename, a text or a setting across files, tests that follow a given pattern |
 | `standard` | `sonnet`, `medium` | `gemini-4-hydrogen-medium` | `no` | `review-check` | A closed TASK (one code path, in one file or several), or a critical zone with exact steps: decisions already made, criteria verifiable by command |
 | `complex` | `sonnet`, `high` | `gemini-4-hydrogen-high` | `yes` | `review-validate` | Several parts or reasoning over existing code; concurrent logic; a decision inside a scope already given |
 | `deep` | `opus`, `high` | `gemini-4-neon-high` | `yes` | `review-deep` | High-risk refactor, open critical zone, or escalation when stuck |
@@ -39,7 +39,7 @@ delegations (BASE §5).
 
 | Role | `claude` (`--model`, `--effort`) | `agy` (`--model`) | Use |
 |---|---|---|---|
-| `READER` | `haiku`, `high` | `gemini-3.8-flash-high` | Conversation extraction into closed JSON in `/bot learn` |
+| `READER` | `haiku`, `high` | — | Conversation extraction into closed JSON in `/bot learn` |
 | coordinating roles | `opus`, `high` | `gemini-4-neon-high` | MANAGER, ARCHITECT, design, decisions, validation |
 
 ## Escalation on send-back and re-issue
@@ -60,14 +60,14 @@ delegations (BASE §5).
 - **Tier policy:** across both CLIs, Opus High and Neon High coordinate and
   take `deep` and `review-deep`; Sonnet High and Hydrogen High take `complex`
   and `review-validate`; Sonnet Medium and Hydrogen Medium take `standard` and
-  `review-check`; Haiku High and 3.8 Flash High take `simple` and `READER`.
-  Both go to `claude` unless the user or the quota asks otherwise: 3.8 Flash
-  is weaker than Haiku, and as `READER` it read 5–14× Haiku's input for the
-  same lessons or fewer (`measurements/2026-11-24-reader-cli.md`). No effort
-  past `high` (`max` and `xhigh` spend Claude quota fast), and Argon is not
-  used. In `agy`, Neon, Hydrogen, 3.8 Flash and Argon share one rolling
-  five-hour and one rolling weekly quota; new context and output dominate cost,
-  not cached input.
+  `review-check`; Haiku High takes `simple` and `READER`. `agy` lists Neon,
+  Carbon and Hydrogen alone since 2026-12-03: 3.8 Flash, which held both, is
+  gone, so `simple` on `agy` is Hydrogen Medium, `READER` has no `agy` model
+  and `delegate.sh` refuses that call, and Carbon is in no tier. Both go to
+  `claude` unless the user or the quota asks otherwise. No effort past `high`
+  (`max` and `xhigh` spend Claude quota fast), and Argon is not used. In
+  `agy`, the models share one rolling five-hour and one rolling weekly quota;
+  new context and output dominate cost, not cached input.
 - **`simple`** is for work with no condition to reason about: a TASK that
   adds an `if`, a filter or a bound is `standard`, since Haiku High took 10×
   the time and turns of Sonnet Medium on one.
@@ -77,7 +77,7 @@ delegations (BASE §5).
   execution, TASK review, review by kind, and `READER`) run through
   `delegate.sh`, not native subagent tools (`invoke_subagent` or Claude's Agent
   tool). Native subagent aliases drift across CLI releases (e.g. Gemini's
-  `flash` resolves to Hydrogen rather than 3.8 Flash), inherit ambient skills
+  `flash` resolved to Hydrogen while 3.8 Flash was listed), inherit ambient skills
   and MCPs, and bypass structured telemetry logging.
 - **Using `delegate.sh`:** pass `auto` (resolves the model and effort from this
   file using the TASK's `tier:` and `critical_zone:`, the review kind, or

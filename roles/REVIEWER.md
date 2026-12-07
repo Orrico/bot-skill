@@ -23,8 +23,9 @@ a result and no review yet, and the last report in `.bot/reports/`.
     `ls`, since search tools that honour git's ignore do not see it;
   - the review is written in English, keeping frontmatter keys, values and
     headings as the form has them;
-  - temporary files go in a folder made by `mktemp -d -p /tmp`, never in
-    the tree;
+  - temporary files go in a folder made by `mktemp -d -p /tmp`, or in the
+    one your tool gives the session for them, never in the tree; the
+    review names the folder;
   - a command's output is cut to its summary and the lines that fail; a
     large one goes to a file in the temporary folder, cited by its path;
   - run every command in the foreground and wait for it; if a check or
@@ -121,6 +122,9 @@ Rules for both; rules 1 and 2 apply where the target is a repository, rule
    finding about the TASK.
 8. Create it with `<bot>/scripts/new.sh <root> review TASK-nnn`, in the
    form of `<bot>/roles/templates/TASK-REVIEW.md`, and fill each `<…>`.
+9. A review sent back to you with a gap is completed, not written again:
+   do what the gap asks alone, change in place the rows and the suggested
+   verdict it touches, and leave the rest as it is.
 
 ## 4. Review by kind
 A review by kind is a review, evaluation or analysis the user asks for,

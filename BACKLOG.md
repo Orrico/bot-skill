@@ -5,10 +5,10 @@ CHANGELOG.
 
 ## Measure
 
-1. **The checks' effect on send-backs.** The share of `tests` among the
-   classified causes of rounds closed after the MANAGER's checks became a
-   list, against 18 of 41. Wait for about 40 classified causes
-   (`measurements/2026-11-19-manager-checks.md`).
+1. **The sharpened checks' effect on send-backs.** The share of `tests`
+   and of the TASK's causes among the classified causes of rounds closed
+   after 2026-12-07, against 12 and 28 of 38. Wait for about 40 classified
+   causes (`measurements/2026-12-07-harvest-proposals.md`).
 2. **A real delegated review** reading `REVIEWER.md` alone, by
    `measurements/tools/delegate-usage.sh`, against 254k → 181k on the
    throwaway TASK (`measurements/2026-11-19-roles-review.md`).

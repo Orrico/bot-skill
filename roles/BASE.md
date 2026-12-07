@@ -148,7 +148,8 @@ owner and others link rather than repeat it:
   in a temporary folder cited by path). Suggest `/clear` between tasks and
   `/compact` within long ones. Before changing more than 2–3 files, state
   the file list and changes first (do not pause unless §2 asks confirmation).
-- **Temporary files** go in `mktemp -d -p /tmp`, never in the project tree.
+- **Temporary files** go in `mktemp -d -p /tmp`, or in the folder your tool
+  gives the session for them, never in the project tree.
 
 ## 6. Boot
 Run `<bot>/scripts/boot.sh <root>` once and answer in one line: project (and

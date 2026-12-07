@@ -25,10 +25,14 @@ conversation only by the lines added since. The scripts are in
 3. **The conversations go through a reader, not through you:** delegate one
    call via `S/delegate.sh <root> reader <folder> <claude|agy> auto`
    (`READER`'s model in `<bot>/models.md`). The user's `/bot learn` is the
-   approval of this call. Check the answer with
-   `jq -c -f S/lessons.jq <folder>/candidates.json`: anything but `[]` goes
-   back to the reader once, the same call with `-g "<the errors>"`; a
-   second failure is reported, and the conversations stay undigested.
+   approval of this call. Check the answer twice: its shape, with
+   `jq -c -f S/lessons.jq <folder>/candidates.json`, which prints `[]`;
+   and its coverage, with `jq -r '.[].source' <folder>/candidates.json |
+   sort | uniq -c`, against the extracts' sizes — most candidates from
+   one extract, or a large extract with none, is a gap. Either goes back
+   to the reader once, the same call with `-g "<the errors, or the
+   extracts to read again>"`; a second failure is reported, and the
+   conversations stay undigested.
 4. **Look for lessons, not events,** in the files and diffs, as READER.md
    §1 defines them; the reader's candidates are already lessons. A
    candidate is checked against its evidence before it is kept.

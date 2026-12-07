@@ -130,13 +130,15 @@ which files of the TASK already held changes.
     background, since it ends when the executor does. It appends one telemetry
     row to `.bot/delegations.jsonl` and exits 1 when no result was written.
     For `agy`, it prints the folder that is the executor's `/tmp`: a path
-    under `/tmp` cited in the result is under that folder. Use `delegate.sh
+    under `/tmp` cited in the result is under that folder, which a review
+    of the TASK by `delegate.sh` is given to read. Use `delegate.sh
     <root> reader <folder> <claude|agy> auto` for the `/bot learn` reader.
 - **A review by delegation** uses the review tier of `<bot>/models.md`
   (derived from the TASK's `tier` and `critical_zone` unless overridden),
   with the same approval and mechanism; with `delegate.sh`: `delegate.sh
-  <root> review TASK-nnn <claude|agy> <model|tier|auto> [-e <effort>]` (only
-  for a TASK in state `delivered`), or `review --<kind> "<subject>"`. A TASK
+  <root> review TASK-nnn <claude|agy> <model|tier|auto> [-e <effort>] [-g
+  <gap>]` (only for a TASK in state `delivered`; `-g` sends the review
+  written back to complete it), or `review --<kind> "<subject>"`. A TASK
   delegate reads `<bot>/roles/REVIEWER.md` alone; a review by kind reads
   `BASE.md` too. The delegate does not commit: the review enters your
   validation commit, or its own commit for a review by kind.
@@ -154,7 +156,9 @@ REVIEWER §3, steps 2, 3 and 6, as material (BASE §1).
 
 When the result comes back:
 
-1. Read `TASK-nnn-result.md` and check that it covers the deliverable. What
+1. Set the TASK's `state` to `delivered` as soon as its result is written:
+   a review is refused on any other. Read `TASK-nnn-result.md` and check
+   that it covers the deliverable. What
    its "Environment" section points out becomes an adjustment: a line in the
    project's `AGENTS.md`, in the next TASK or in these role files, or a tool
    to provide — never the same gap in the next TASK. Then get the review
@@ -167,7 +171,8 @@ When the result comes back:
 4. Accept the review only if each acceptance criterion carries its command
    and real output, and each mutation names the test that failed (not
    applicable to `executor: writer`); for what is missing, ask the reviewer
-   again. What the executor reports does not replace the review's output.
+   again, with `-g` under `delegate.sh`. What the executor reports does not
+   replace the review's output.
    A mutation that leaves every test green is a gap: send the test back
    before the verdict. A condition that cannot be broken by mutation —
    concurrency, a peer's timing, a path no test reaches — the review says
