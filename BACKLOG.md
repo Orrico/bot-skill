@@ -43,3 +43,23 @@ CHANGELOG.
    `roles/researcher/audit.md` does not say that the section holds the
    properties an answer must have. Whether to say so there, once a second
    request shows the same.
+9. **A research run as a delegation.** A research needs a session of its
+   own with the user: the RESEARCHER is taken alone, and the user picks the
+   hypothesis, decides each item of the audit and confirms the request.
+   For a MANAGER or an ARCHITECT to ask for one, three things take the
+   user's place: who gives the hypothesis, what answers the audit (each
+   wording it proposes applied, or each item kept as unverified), and what
+   approves the three delegations after it (AUTO's window, a round's
+   confirmation). The risk is the asker's framing reaching the parts
+   through the hypothesis with nobody outside it to see it. Waits on item
+   4, which measures how far a hypothesis' wording moves a report.
+10. **When a MANAGER or an ARCHITECT suggests a research.** Both know the
+    RESEARCHER from BASE's table of roles, and neither has a rule for
+    naming it: one line in each, to suggest the command to the user and
+    not to run it. A research spends the dearest models of both CLIs, so
+    the line carries when one pays: a statement that can turn out false,
+    an answer that depends on knowledge outside the repository, no
+    measurement or test in the project that would decide it, and a wrong
+    decision that costs more than the research — what later work is built
+    on. No count of researches per period: the user's approval already
+    holds that. Waits on item 4, as item 9 does.
