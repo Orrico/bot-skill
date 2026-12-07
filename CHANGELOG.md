@@ -93,6 +93,17 @@ A new role, at the user's word, apart from the harvest:
   Each bridge says what it brings back to the request's problem; the
   audit ends in one sentence on where the request pushes; the skeptic
   tries the directions a field's habit leaves alone.
+- **The RESEARCHER on a request with planted defects.** The cheaper of the
+  two tests the first run left out, on the role files as that run changed
+  them; the record is
+  `measurements/2026-12-07-researcher-planted-defects.md`. The audit
+  listed the three defects planted in a request, each with its passage
+  and a wording, and named the answer they lean to. The synthesis
+  discarded a bridge written in words alone by its fields, kept the one
+  with its whole dictionary with each need marked unverified, and wrote
+  its claims before it opened a side. No role file changed. Left to look
+  at on a second request: the audit listed the three lines of
+  "Constraints" as what the requester wants.
 
 ## 2026-11-24
 
