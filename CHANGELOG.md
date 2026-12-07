@@ -67,6 +67,32 @@ A new role, at the user's word, apart from the harvest:
   the proponent), a send-back, a part that writes nothing, the telemetry
   rows, and the real `claude` taking the flags. No part has run on a real
   model: that is the BACKLOG's item 4.
+- **What the RESEARCHER's first run changed.** One research ran on real
+  models, in order and apart, and its report held; the record is
+  `measurements/2026-12-07-researcher-first-run.md`. Ten changes came of
+  it and of the material the role was drawn from. The synthesis read the
+  skeptic first, on the skeptic's model, and took its reading and
+  notation: it now writes the claims from the request before opening a
+  side, and `delegate.sh` gives it the two as `side-a.md` and `side-b.md`
+  in an order drawn at each run, kept in the telemetry row; no part's
+  file names a model. The user answered an audit of fourteen items shown
+  as one table with "go on": the RESEARCHER gives it item by item, each
+  with the wording the audit now proposes, and a go-ahead that names no
+  item decides none. Two bridges were discarded with a source that
+  answered 403: `unreachable` is apart from `not found` and discards
+  nothing alone. Pages were dated as read that did not open: read means
+  opened, and the rest is `summary only`. No part can open the project's
+  files a request cites: `research-preflight.sh` checks each `path:line`,
+  the form's sections and a hypothesis, and the audit does not start
+  without it. The user gave no hypothesis and the role said nothing of
+  that: the RESEARCHER proposes one from a recorded source, with its
+  negation, and the user picks. "Constraints" had been written as what
+  the project has and lacks, a misreading of the record it came from:
+  they are properties a candidate must have and must not have, tried on
+  the simplest cases, and the synthesis judges each candidate by them.
+  Each bridge says what it brings back to the request's problem; the
+  audit ends in one sentence on where the request pushes; the skeptic
+  tries the directions a field's habit leaves alone.
 
 ## 2026-11-24
 

@@ -84,7 +84,7 @@ is a delegate that sees a folder of its own with copies of what it reads:
  a question, a hypothesis
        │
        ▼
- REQUEST (RESEARCHER, with the user) ── request.md
+ REQUEST (RESEARCHER, with the user) ── request.md; research-preflight.sh checks it against the tree
        │
        ▼
  AUDIT (delegate) ── audit.md ──► the user changes the request or keeps each item, and confirms it
@@ -168,15 +168,25 @@ is a delegate that sees a folder of its own with copies of what it reads:
     and the proponent on another CLI where there is one: two sides in one
     context anchor on the first, and one model on both sides errs the same
     way twice. The synthesis is a delegate too, and keeps a bridge between
-    fields only with its whole dictionary. `delegate.sh research` holds
+    fields only with its whole dictionary. It is the one context that
+    holds both sides, so it writes the claims from the request before it
+    opens either, and gets the two as `side-a.md` and `side-b.md` in an
+    order drawn at each run, with no model named in them: in the first
+    run it read the skeptic first, on the skeptic's model, and took the
+    skeptic's reading and notation. `delegate.sh research` holds
     the separation by construction, not by a rule in prose (6): a part
     runs in a temporary folder with copies of what it reads — `claude`
     restricted to it and without a shell, `agy` with the project unbound
-    —, and a part out of order or already written is refused. The parts
-    search the web, so a request holds nothing that must not leave the
-    machine. A send-back carries a gap of form alone, since a gap that
-    argues brings one side into the other's context; a disagreement with a
-    report is a new round, audited again. A research is a folder of
-    `reports/`, with no number and no state, until its use says it needs
-    them. Given by the user on 2026-12-07; no part has run on a real model
-    yet (BACKLOG).
+    —, and a part out of order or already written is refused. No part
+    sees the project, so the request's `path:line` citations are checked
+    by `research-preflight.sh` before the audit. The parts search the web,
+    so a request holds nothing that must not leave the machine; a source
+    counts as read only when its page was opened, and one that could not
+    be reached discards nothing by itself. The request's constraints are
+    properties of what is looked for, not what the project has at hand. A
+    send-back carries a gap of form alone, since a gap that argues brings
+    one side into the other's context; a disagreement with a report is a
+    new round, audited again. A research is a folder of `reports/`, with
+    no number and no state, until its use says it needs them. Given by
+    the user on 2026-12-07; the first run is in
+    `measurements/2026-12-07-researcher-first-run.md`.

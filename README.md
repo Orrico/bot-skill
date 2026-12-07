@@ -71,6 +71,7 @@ What each file holds, and how the work flows between the roles, is in
 | `task-preflight.sh` | a TASK, the tree | unfilled placeholders, frontmatter fields, each path, `file:line` and criterion checked; each name the TASK changes, found |
 | `co-edit.sh` | git history | the files that usually change with the given ones |
 | `delegate.sh` | a TASK, review, reader folder or part of a research | the executor, reviewer, reader or research part run in `claude` or `agy`; prints status/usage and logs JSONL telemetry to `.bot/delegations.jsonl` |
+| `research-preflight.sh` | a research's request, the tree | each section or hypothesis missing, placeholder left, and `path:line` cited that is not there |
 | `mutate.sh` | a file, a test command | whether the tests see one condition broken; the file restored |
 | `round-close.sh` | a round, its TASKs, git | each row not closed, TASK not validated, commit missing or cause outside the set |
 | `learn-sources.sh` | `.bot/`, the CHANGELOG, transcripts | what the next harvest reads, new or changed since the last |

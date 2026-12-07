@@ -11,11 +11,13 @@
 # proponent, synthesis) of the research in <folder>, under <root>/.bot/reports/, by its file of
 # roles/researcher/, in a temporary folder that holds copies of what the part reads and nothing
 # else of the project, and copies the file it writes back into <folder>; a part waits for the ones
-# before it, is written once, and -g sends its file back with that gap. <model|tier|auto> accepts
+# before it, is written once, and -g sends its file back with that gap. The audit runs only on a
+# request research-preflight.sh passes. The synthesis gets the skeptic's and the proponent's files
+# as side-a.md and side-b.md, in an order drawn at each run. <model|tier|auto> accepts
 # a literal model ID, a tier name of models.md (or READER), or `auto` (reads `tier:` /
 # `critical_zone:` from the TASK, derives from --<kind>, or resolves READER, or RESEARCHER and
-# RESEARCHER-AUDIT by the part). -e sets or overrides reasoning effort (low|medium|high|xhigh|max). -n resolves
-# and validates without running. Prints the delegate's status line, what it wrote, the log paths,
+# RESEARCHER-AUDIT by the part). -e sets or overrides reasoning effort
+# (low|medium|high|xhigh|max). -n resolves and validates without running. Prints the delegate's status line, what it wrote, the log paths,
 # and the session's tokens and turns; appends one JSONL telemetry record to
 # <root>/.bot/delegations.jsonl (or $BOT_TELEMETRY_LOG); exits 1 when it wrote nothing. claude runs
 # with the tools of a role's work alone (no web, MCP, skills or background tasks; for a research,
@@ -199,12 +201,14 @@ case "$mode" in
       audit) reads="request.md";;
       skeptic) reads="request.md" waits="audit.md";;
       proponent) reads="request.md" waits="skeptic.md";;
-      synthesis) reads="request.md audit.md skeptic.md proponent.md" written="report.md";;
+      synthesis) reads="request.md audit.md" waits="skeptic.md proponent.md" written="report.md";;
       *) echo "part '$part' is not audit, skeptic, proponent or synthesis" >&2; exit 2;;
     esac
     for f in $reads $waits; do [ -f "$folder/$f" ] || { echo "$part waits for $folder/$f" >&2; exit 2; }; done
+    [ "$part" != audit ] || [ -n "$gap" ] || "$bot/scripts/research-preflight.sh" "$root" "$folder" || exit 2
     target="$part ${folder#"$root"/}" send_back=0
-    prompt="Read $roles/researcher/$part.md, then ${reads// /, } in the current folder, and write $written there. Answer with one status line."
+    shown=${reads// /, }; [ "$part" != synthesis ] || shown="$shown, side-a.md, side-b.md"
+    prompt="Read $roles/researcher/$part.md, then $shown in the current folder, in that order, and write $written there. Answer with one status line."
     if [ -n "$gap" ]; then
       [ -f "$folder/$written" ] || { echo "no $folder/$written to send back" >&2; exit 2; }
       send_back=1 prompt="$prompt Your $written, in that folder, is sent back to you with this gap; complete it in place: $gap"
@@ -245,6 +249,10 @@ workdir="$root"
 if [ "$mode" = research ]; then
   workdir="$base/work" && mkdir "$workdir"
   for f in $reads; do cp "$folder/$f" "$workdir/"; done
+  if [ "$part" = synthesis ]; then
+    sides=(skeptic proponent); [ $((RANDOM % 2)) -eq 0 ] || sides=(proponent skeptic)
+    cp "$folder/${sides[0]}.md" "$workdir/side-a.md" && cp "$folder/${sides[1]}.md" "$workdir/side-b.md"
+  fi
   [ -z "$gap" ] || cp -p "$folder/$written" "$workdir/"
   result="$workdir/$written"
 fi
@@ -371,7 +379,8 @@ else
     research)
       cp "$result" "$folder/$written"
       res_state=written
-      echo "result: ${folder#"$root"/}/$written";;
+      [ "$part" != synthesis ] || res_state="written, side-a=${sides[0]}"
+      echo "result: ${folder#"$root"/}/$written ($res_state)";;
   esac
 fi
 

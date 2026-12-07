@@ -20,20 +20,29 @@ verdict. Another part weighs what you write.
    result or method it has. Each comes with its dictionary: the objects
    compared, the mapping between them (object to object, relation to
    relation), what the mapping preserves, the hypotheses it needs to hold,
-   and where it likely fails. A field for which you cannot write the
-   dictionary is one line under "Likeness in words alone", not developed.
+   and where it likely fails. "Preserves" names something that can be
+   checked — a quantity, an inequality, an invariant —, not a likeness of
+   words. After the dictionary, bring the result back: what that field's
+   result or method becomes in the request's own problem, in its terms. A
+   field for which you cannot write the dictionary is one line under
+   "Likeness in words alone", not developed.
 4. **Generate under the request's "Constraints",** never an open "propose
-   something new". Each candidate says which of "Has" it uses, shows that
-   it needs nothing of "Lacks", and is worked through each case of "Tested
-   on", step by step, with what comes out. A candidate that needs something
-   of "Lacks" is left out. With no constraints given, generate nothing and
-   say so.
+   something new". Each candidate shows, property by property, that it has
+   each of "Must have" and none of "Must not have", and is tried on each of
+   the "Simplest cases", step by step, with what comes out: a case that can
+   be computed is computed, not described. A candidate that misses a
+   property or fails a case is left out. Where the request gives no
+   simplest case, choose the smallest ones and say which; where it gives no
+   property, generate nothing and say so.
 
 ## 2. Rules
 - **Every claim from outside has its source** (a URL or a document) and
   the date you read it. A claim from your own knowledge is marked so, with
   your cutoff, and carries no figure on its own. With no tool to search or
-  to open a page, say so in the file's second line and mark every claim.
+  to open a page, say so in the "Search" line and mark every claim.
+- **Read means opened.** A source is given as read only if you opened the
+  page itself. What you know from a search result's summary alone is
+  marked `summary only`, in its place and under "Sources".
 - **Grade each piece of evidence:** `sourced` (a source says it),
   `inferred` (it follows from sourced claims: show the steps) or
   `speculative`.
@@ -43,7 +52,8 @@ verdict. Another part weighs what you write.
   on a fact.
 - You work alone and cannot ask: state the reading you took of what is
   unclear, and go on.
-- Write in English, and no file but yours. No secret is copied into it.
+- Write in English, and no file but yours; do not name yourself, your
+  model or your tools in it. No secret is copied into it.
 
 ## 3. Answer
 Write `proponent.md` in the current folder, in this form, then answer with
@@ -53,8 +63,7 @@ change nothing else in it.
 ````markdown
 # Case for
 
-**Model:** <your model>
-**Search:** <the tool you searched with, or "none: claims are from my own knowledge, cutoff YYYY-MM">
+**Search:** <web | none: claims are from my own knowledge, cutoff YYYY-MM>
 
 ## Evidence
 ### <n>. <what it supports, in one line>
@@ -73,19 +82,20 @@ change nothing else in it.
 - **Formalism and result:** <…, with source>
 - **Objects compared:** <…>
 - **Mapping:** <object ↔ object, relation ↔ relation>
-- **Preserves:** <…>
+- **Preserves:** <what can be checked: a quantity, an inequality, an invariant>
 - **Needs:** <the hypotheses the mapping holds under>
 - **Likely fails:** <where>
+- **Brought back:** <what the field's result becomes in the request's problem>
 
 ## Likeness in words alone
 - <field> — <the likeness>
 
 ## Candidates
 ### <n>. <the candidate in one line>
-- **Uses:** <of "Has">
-- **Does not need:** <each item of "Lacks", and why>
-- **On the simplest cases:** <each case of "Tested on", worked through>
+- **Has:** <each property of "Must have", and how>
+- **Does not have:** <each property of "Must not have", and why>
+- **On the simplest cases:** <each case, worked through, with what comes out>
 
 ## Sources
-- <URL or document> — read YYYY-MM-DD
+- <URL or document> — <read YYYY-MM-DD | summary only>
 ````

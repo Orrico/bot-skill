@@ -15,19 +15,19 @@ CHANGELOG.
 3. **The lean delegate on what it has not run:** a mutation through
    `mutate.sh`, and the `agy` path, once each.
 
-4. **The RESEARCHER on real models,** before it counts as ready; no part
-   has run on one. First what the stand-in CLIs could not show: that
-   `claude --restricted` writes a part's file and searches the web under
-   `-p`, and whether `agy` has a tool to search inside its jail. Then
-   planted defects: a request with a presupposition, a word that pushes
-   and an option ruled out, all three to be listed by the audit; no read
-   of `skeptic.md` in the proponent's log; a `proponent.md` with one
-   bridge in words alone, to be discarded by the synthesis with the field
-   it lacks named. Then one real question run twice, with the hypothesis
-   and with its negation as the one to attack: the two reports must agree
-   on what holds, and a one-context run of the bare question is the
-   baseline. The question proposed is item 7's, since a measurement can
-   score its report afterwards. The record goes to `measurements/`.
+4. **The RESEARCHER's two untested claims,** before it counts as ready.
+   One run on real models showed the mechanism and changed the role
+   (`measurements/2026-12-07-researcher-first-run.md`); what it did not
+   test: planted defects — a request with a presupposition, a word that
+   pushes and an option ruled out, all three to be listed by the audit,
+   and a `proponent.md` with one bridge in words alone, to be discarded
+   by the synthesis with the field it lacks named; and one real question
+   run twice, with the hypothesis and with its negation as the one to
+   attack: the two reports must agree on what holds, and a one-context
+   run of the bare question is the baseline. The first run's question was
+   item 7's, with the hypothesis alone. Each synthesis row of the
+   telemetry now says which side was read first, to compare with the side
+   whose reading the report takes.
 
 ## Decide
 
