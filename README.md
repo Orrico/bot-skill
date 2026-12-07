@@ -20,6 +20,7 @@ read as "in project X, as roles Y, do Z":
 /bot myapp review TASK-012
 /bot myapp review --code src/
 /bot myapp learn
+/bot myapp researcher "does a cache in front of the store pay for itself?"
 /bot myapp status
 ```
 
@@ -40,7 +41,7 @@ What each file holds, and how the work flows between the roles, is in
 .bot/                 its own git, no remote; ignored by the project's git
 ├── campaigns/        CAMPAIGN-nnn/campaign.md and round-N.md
 ├── tasks/            TASK-nnn.md, TASK-nnn-result.md, TASK-nnn-review.md
-├── reports/          YYYY-MM-DD-<kind>-<subject>.md
+├── reports/          YYYY-MM-DD-<kind>-<subject>.md; a research is a folder
 ├── knowledge/        INDEX.md and one <slug>.md per lesson
 ├── drafts/           <name>.sh.draft, never executable
 └── archive/          records of earlier ways of working
@@ -59,6 +60,7 @@ What each file holds, and how the work flows between the roles, is in
 | READER | conversations, extracted for a harvest | lesson candidates, as JSON |
 | AUTO | the activation's scope | the log of the run: in the round, or `campaigns/AUTO-YYYY-MM-DD.md` |
 | WORKER | a request outside the flow | the files it touches, never `.bot/` |
+| RESEARCHER | a question and a hypothesis to attack | the request; four delegates apart write the audit, the case against, the case for and the report |
 
 ## Scripts
 
@@ -68,7 +70,7 @@ What each file holds, and how the work flows between the roles, is in
 | `new.sh` | a form of `roles/templates/` | a campaign, round, TASK or review at the next number, with what is known filled |
 | `task-preflight.sh` | a TASK, the tree | unfilled placeholders, frontmatter fields, each path, `file:line` and criterion checked; each name the TASK changes, found |
 | `co-edit.sh` | git history | the files that usually change with the given ones |
-| `delegate.sh` | a TASK, review or reader folder | the executor, reviewer or reader run in `claude` or `agy`; prints status/usage and logs JSONL telemetry to `.bot/delegations.jsonl` |
+| `delegate.sh` | a TASK, review, reader folder or part of a research | the executor, reviewer, reader or research part run in `claude` or `agy`; prints status/usage and logs JSONL telemetry to `.bot/delegations.jsonl` |
 | `mutate.sh` | a file, a test command | whether the tests see one condition broken; the file restored |
 | `round-close.sh` | a round, its TASKs, git | each row not closed, TASK not validated, commit missing or cause outside the set |
 | `learn-sources.sh` | `.bot/`, the CHANGELOG, transcripts | what the next harvest reads, new or changed since the last |
@@ -82,6 +84,7 @@ What each file holds, and how the work flows between the roles, is in
 | [`DESIGN.md`](DESIGN.md), [`BACKLOG.md`](BACKLOG.md), [`CHANGELOG.md`](CHANGELOG.md) | the data, the flow and the decisions in force; what is left; what changed |
 | [`roles/`](roles/) | one file per role; `BASE.md` is what the coordinating roles share |
 | [`roles/manager/`](roles/manager/), [`reviewer/`](roles/reviewer/), [`architect/`](roles/architect/) | a role's parts read on demand: writing a TASK, the harvest, the run under AUTO |
+| [`roles/researcher/`](roles/researcher/) | the four parts of a research, each read alone by its delegate |
 | [`roles/reviews/`](roles/reviews/) | one file per kind of review |
 | [`roles/templates/`](roles/templates/) | the forms `new.sh` fills |
 | [`scripts/`](scripts/) | the scripts above |

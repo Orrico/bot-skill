@@ -24,7 +24,8 @@ A sentence — in project X, as roles Y, do Z, with these parameters:
    not pick a project by a similar name.
 2. **Roles,** optional: one token of role names joined by `+`, matched
    case-insensitively: `manager`, `architect`, `reviewer`, `tester`, `dev`,
-   `writer`, `auto`, `worker` (`dev+tester`, `reviewer+auto`). It is roles
+   `writer`, `auto`, `worker`, `researcher` (`dev+tester`,
+   `reviewer+auto`). It is roles
    only if every part is a role name; otherwise it begins the request.
 3. **Request:** the rest, literal. Its first word picks the mode:
 
@@ -40,9 +41,11 @@ A sentence — in project X, as roles Y, do Z, with these parameters:
   REVIEWER, any other request MANAGER. Roles given to `learn` or `review`
   must include its owner: if not, say so and stop. AUTO alone: MANAGER and
   AUTO. AUTO combines only with MANAGER, ARCHITECT or REVIEWER; with an
-  executor or WORKER, say so and stop. WORKER only alone, with BASE, for a
-  request outside the flow. Read in this order whatever the order given:
-  BASE, MANAGER, ARCHITECT, REVIEWER, TESTER, DEV, WRITER, AUTO, WORKER.
+  executor, WORKER or RESEARCHER, say so and stop. WORKER only alone, with
+  BASE, for a request outside the flow. RESEARCHER only alone, with BASE:
+  the request is a question to research, or the folder of a research to go
+  on with. Read in this order whatever the order given: BASE, MANAGER,
+  ARCHITECT, REVIEWER, TESTER, DEV, WRITER, AUTO, WORKER, RESEARCHER.
   With AUTO, read after it `<bot>/roles/<role>/auto.md` for each of
   MANAGER, ARCHITECT and REVIEWER taken. DEV, TESTER and WRITER taken with
   a coordinator run as executors of the TASK in the request.

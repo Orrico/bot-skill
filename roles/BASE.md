@@ -3,8 +3,9 @@
 Loaded first by `/bot`, or by hand with "Read `<bot>/roles/BASE.md`, then
 `<ROLE>.md` for each role, and take the roles." `<bot>` is this skill's
 folder (use its absolute path in files or prompts another model reads). It
-serves MANAGER, ARCHITECT, REVIEWER, AUTO and WORKER; executors (DEV, TESTER,
-WRITER, READER) are self-contained and do not read it. Global rules
+serves MANAGER, ARCHITECT, REVIEWER, AUTO, WORKER and RESEARCHER; executors
+(DEV, TESTER, WRITER, READER) and the parts of a research are
+self-contained and do not read it. Global rules
 (`CLAUDE.md` or `GEMINI.md`) still hold.
 
 ---
@@ -23,6 +24,7 @@ Roles add up in one session; AUTO is a layer over the others.
 | READER | extracts lessons from conversations in a closed JSON format | candidates in a temporary folder |
 | AUTO | layer: runs a scope without asking, inside a window of authorization | the run's log |
 | WORKER | miscellaneous work outside the flow, alone | files the request touches, never `.bot/` |
+| RESEARCHER | carries a question and a hypothesis through an audit, a skeptic, a proponent and a synthesis, each a delegate apart; alone | the research's `request.md` |
 
 - **Only your assigned roles' rules bind you.** Naming another role says who
   owns what, not to read it. Read another role's file only when your role
@@ -82,6 +84,8 @@ Roles add up in one session; AUTO is a layer over the others.
   | `tasks/TASK-nnn-result.md` | executor; MANAGER appends validation |
   | `tasks/TASK-nnn-review.md` | REVIEWER, optional |
   | `reports/YYYY-MM-DD-<kind>-<subject>[-round-N].md` | REVIEWER (`/bot review`) |
+  | `reports/YYYY-MM-DD-research-<subject>[-round-N]/request.md` | RESEARCHER |
+  | its `audit.md`, `skeptic.md`, `proponent.md`, `report.md` | one delegate each, through `delegate.sh` |
   | `knowledge/` | `/bot learn` only |
   | `delegations.jsonl` | `delegate.sh` (append-only telemetry) |
   | `drafts/<name>.sh.draft` | `/bot learn`; non-executable, user installs |
@@ -130,15 +134,17 @@ owner and others link rather than repeat it:
   or large independent parallel tracks.
 - **Delegation** to another model requires user approval (quota). Confirming
   a round approves its plan's executor and review models and its TASK
-  send-backs; any other model, post-rejection TASK, review by kind or
-  out-of-round delegation is asked each time (AUTO changes this). Mechanism
-  and tiers live in `<bot>/models.md`. Prompts name only the role files and
-  target file and ask for one status line; results stay in files.
+  send-backs, and confirming a research's request after its audit approves
+  its three other parts; any other model, post-rejection TASK, review by
+  kind or out-of-round delegation is asked each time (AUTO changes this).
+  Mechanism and tiers live in `<bot>/models.md`. Prompts name only the role
+  files and target file and ask for one status line; results stay in files.
 - **Project commits, push and destructive actions:** only on express user
   request (sole exception: MANAGER's local commit of a validated TASK; never
   push).
-- **`.bot/` commits** belong to MANAGER and REVIEWER: one per step (TASK
-  written/validated, round confirmed/closed, review/report saved, harvest) via
+- **`.bot/` commits** belong to MANAGER, REVIEWER and RESEARCHER: one per
+  step (TASK written/validated, round confirmed/closed, review/report saved,
+  research request confirmed, harvest) via
   `git -C .bot add <paths>` with a one-line message; corrections and the
   rows `delegations.jsonl` gained join the step's commit. Executors never
   commit. `.bot/` has no remote.

@@ -1,35 +1,42 @@
 #!/usr/bin/env bash
-# usage: delegate.sh <root> [review | reader] <TASK-nnn | --<kind> <subject> | <folder>> <claude|agy> <model|tier|auto>
-# [-e <effort>] [-g <gap>] [-t <minutes>] [-w <dir>]... [-n] — runs a TASK's executor, a REVIEWER,
-# or a READER in claude or agy, headless, from the project's root. Without `review` or `reader`:
-# executes the TASK (-g sends it back with that gap, refused once its result holds `## Send-back 5`).
+# usage: delegate.sh <root> [review | reader | research] <TASK-nnn | --<kind> <subject> | <folder> |
+# <folder> <part>> <claude|agy> <model|tier|auto> [-e <effort>] [-g <gap>] [-t <minutes>] [-w <dir>]...
+# [-n] — runs a TASK's executor, a REVIEWER, a READER or a part of a research in claude or agy,
+# headless, from the project's root. Without `review`, `reader` or `research`: executes the TASK (-g sends it back with that gap, refused once its result holds `## Send-back 5`).
 # With `review`: reviews the delivery of a TASK in state delivered (-g sends the review written back
 # with that gap; the folder that was /tmp to each agy execution of the TASK is given to the
 # reviewer, read-only), or reviews by a kind of roles/reviews/ on a subject. With `reader`: extracts
 # conversation lessons from <folder> into <folder>/candidates.json (-g sends it back with that gap:
-# lessons.jq's errors, or the extracts it left out). <model|tier|auto> accepts a
-# literal model ID, a tier name of models.md
-# (or READER), or `auto` (reads `tier:` / `critical_zone:` from the TASK, derives from --<kind>, or
-# resolves READER). -e sets or overrides reasoning effort (low|medium|high|xhigh|max). -n resolves
+# lessons.jq's errors, or the extracts it left out). With `research`: runs one part (audit, skeptic,
+# proponent, synthesis) of the research in <folder>, under <root>/.bot/reports/, by its file of
+# roles/researcher/, in a temporary folder that holds copies of what the part reads and nothing
+# else of the project, and copies the file it writes back into <folder>; a part waits for the ones
+# before it, is written once, and -g sends its file back with that gap. <model|tier|auto> accepts
+# a literal model ID, a tier name of models.md (or READER), or `auto` (reads `tier:` /
+# `critical_zone:` from the TASK, derives from --<kind>, or resolves READER, or RESEARCHER and
+# RESEARCHER-AUDIT by the part). -e sets or overrides reasoning effort (low|medium|high|xhigh|max). -n resolves
 # and validates without running. Prints the delegate's status line, what it wrote, the log paths,
 # and the session's tokens and turns; appends one JSONL telemetry record to
 # <root>/.bot/delegations.jsonl (or $BOT_TELEMETRY_LOG); exits 1 when it wrote nothing. claude runs
-# with the tools of a role's work alone (no web, MCP, skills or background tasks); agy runs with
-# slash commands disabled and JSON output. -w gives the delegate a directory outside the project to
+# with the tools of a role's work alone (no web, MCP, skills or background tasks; for a research,
+# restricted to its folder, with no shell and with web search); agy runs with slash commands
+# disabled and JSON output. -w gives the delegate a directory outside the project to
 # work in, its .git read-only under agy.
 set -eu
-usage="usage: delegate.sh <root> [review | reader] <TASK-nnn | --<kind> <subject> | <folder>> <claude|agy> <model|tier|auto> [-e <effort>] [-g <gap>] [-t <minutes>] [-w <dir>]... [-n]"
+usage="usage: delegate.sh <root> [review | reader | research] <TASK-nnn | --<kind> <subject> | <folder> | <folder> <part>> <claude|agy> <model|tier|auto> [-e <effort>] [-g <gap>] [-t <minutes>] [-w <dir>]... [-n]"
 root=$(cd "${1:?$usage}" && pwd); shift
 bot=$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)
 roles="$bot/roles"
-mode=execute id="" kind="" subject="" folder=""
+mode=execute id="" kind="" subject="" folder="" part=""
 case "${1:-}" in
   review) mode=review; shift;;
   reader) mode=reader; shift;;
+  research) mode=research; shift;;
 esac
-if [ "$mode" = reader ]; then
+if [ "$mode" = reader ] || [ "$mode" = research ]; then
   [ -d "${1:?$usage}" ] || { echo "no directory ${1:-}" >&2; exit 2; }
   folder=$(cd "$1" && pwd); shift
+  if [ "$mode" = research ]; then part=${1:?$usage}; shift; fi
 else
   case "${1:?$usage}" in
     --*) [ $mode = review ] || { echo "$usage" >&2; exit 2; }; kind=${1#--} subject=${2:?$usage}; shift 2;;
@@ -93,6 +100,8 @@ case "$model" in
   auto)
     if [ "$mode" = reader ]; then
       tier=READER
+    elif [ "$mode" = research ]; then
+      if [ "$part" = audit ]; then tier=RESEARCHER-AUDIT; else tier=RESEARCHER; fi
     elif [ "$mode" = execute ]; then
       tier=$(field tier)
       case "$tier" in
@@ -183,11 +192,35 @@ case "$mode" in
     result="$folder/candidates.json"
     prompt="Read $roles/READER.md, $root/.bot/knowledge/INDEX.md and all .txt extracts in $folder, and write the answer to $folder/candidates.json. Follow READER.md strictly and answer with one status line."
     [ -z "$gap" ] || send_back=1 prompt="$prompt Your candidates.json is sent back to you with this gap; keep the candidates that stand and correct the file: $gap";;
+  research)
+    case "$folder" in "$root"/.bot/reports/*) ;; *) echo "$folder is not under $root/.bot/reports/" >&2; exit 2;; esac
+    written="$part.md" waits=""
+    case "$part" in
+      audit) reads="request.md";;
+      skeptic) reads="request.md" waits="audit.md";;
+      proponent) reads="request.md" waits="skeptic.md";;
+      synthesis) reads="request.md audit.md skeptic.md proponent.md" written="report.md";;
+      *) echo "part '$part' is not audit, skeptic, proponent or synthesis" >&2; exit 2;;
+    esac
+    for f in $reads $waits; do [ -f "$folder/$f" ] || { echo "$part waits for $folder/$f" >&2; exit 2; }; done
+    target="$part ${folder#"$root"/}" send_back=0
+    prompt="Read $roles/researcher/$part.md, then ${reads// /, } in the current folder, and write $written there. Answer with one status line."
+    if [ -n "$gap" ]; then
+      [ -f "$folder/$written" ] || { echo "no $folder/$written to send back" >&2; exit 2; }
+      send_back=1 prompt="$prompt Your $written, in that folder, is sent back to you with this gap; complete it in place: $gap"
+    elif [ -e "$folder/$written" ]; then
+      echo "$folder/$written exists: send it back with -g, or start a new round" >&2; exit 2
+    fi;;
 esac
 
 case "$cli" in
   claude) cmd=(claude -p "$prompt" --model "$model" --permission-mode auto --output-format json
-    --tools "Read,Edit,Write,Bash,Grep,Glob" --strict-mcp-config --disable-slash-commands)
+    --strict-mcp-config --disable-slash-commands)
+    if [ "$mode" = research ]; then
+      cmd+=(--restricted --tools "Read,Edit,Write,Grep,Glob,WebSearch,WebFetch" --add-dir "$roles/researcher")
+    else
+      cmd+=(--tools "Read,Edit,Write,Bash,Grep,Glob")
+    fi
     [ "$mode" = reader ] && cmd+=(--add-dir "$folder" --add-dir "$roles");;
   agy) cmd=(agy -p "$prompt" --model "$model" --dangerously-skip-permissions
     --disable-slash-commands --output-format json
@@ -208,6 +241,13 @@ exec 9>"$lock"
 flock -n 9 || { echo "another delegate is running on $root" >&2; exit 2; }
 
 base=$(mktemp -d -p /tmp) && log="$base/delegate.log"
+workdir="$root"
+if [ "$mode" = research ]; then
+  workdir="$base/work" && mkdir "$workdir"
+  for f in $reads; do cp "$folder/$f" "$workdir/"; done
+  [ -z "$gap" ] || cp -p "$folder/$written" "$workdir/"
+  result="$workdir/$written"
+fi
 if [ "$cli" = agy ]; then
   # agy runs in bwrap: the filesystem read-only, except the project (read-only for reader) and
   # each -w directory (not their .git), an ephemeral tmpfs for agy's state (only builtin,
@@ -219,6 +259,8 @@ if [ "$cli" = agy ]; then
   # and mcp_config.json masked read-only empty so delegates carry no ambient skills/MCPs; the
   # session bus only through a proxy that lets through the keyring, where agy keeps its login;
   # XDG_CACHE_HOME under /tmp, since ~/.cache is read-only there and nix writes its caches in it.
+  # A research part gets its work folder alone: the project is not bound, and its .bot/ is hidden
+  # where the project lies outside ~/Code or is the skill's own folder.
   for t in bwrap xdg-dbus-proxy; do command -v $t >/dev/null || { echo "$t not found in PATH" >&2; exit 2; }; done
   for v in XDG_RUNTIME_DIR DBUS_SESSION_BUS_ADDRESS; do [ -n "${!v:-}" ] || { echo "$v not set" >&2; exit 2; }; done
   mkdir "$base/tmp" "$base/empty"
@@ -235,6 +277,8 @@ if [ "$cli" = agy ]; then
   fi
   if [ "$mode" = reader ]; then
     jail+=(--ro-bind "$bot" "$bot" --ro-bind "$root" "$root" --bind "$folder" "$folder")
+  elif [ "$mode" = research ]; then
+    jail+=(--ro-bind "$bot" "$bot" --tmpfs "$root/.bot" --bind "$workdir" "$workdir")
   else
     jail+=(--ro-bind "$bot" "$bot" --bind "$root" "$root")
   fi
@@ -254,13 +298,13 @@ if [ "$cli" = agy ]; then
   fi
   for d in ${dirs[@]+"${dirs[@]}"}; do jail+=(--bind "$d" "$d"); done
   for d in ${executor_tmps[@]+"${executor_tmps[@]}"}; do jail+=(--ro-bind "$d" "$d"); done
-  if [ "$mode" != reader ]; then
+  if [ "$mode" = execute ] || [ "$mode" = review ]; then
     for p in "$root/.git" "$root/.bot/.git" ${dirs[@]+"${dirs[@]/%//.git}"}; do [ -e "$p" ] && jail+=(--ro-bind "$p" "$p"); done
   fi
   for p in ~/.ssh ~/.gnupg ~/.config/rclone ~/.config/gh ~/.local/share/keyrings ~/.claude; do
     [ -d "$p" ] && jail+=(--tmpfs "$p")
   done
-  cmd=("${jail[@]}" --unshare-all --share-net --die-with-parent --chdir "$root" "${cmd[@]}")
+  cmd=("${jail[@]}" --unshare-all --share-net --die-with-parent --chdir "$workdir" "${cmd[@]}")
   [ "$mode" != execute ] || executor_tmp="$base/tmp"
   echo "the executor's /tmp: $base/tmp"
 fi
@@ -268,7 +312,7 @@ touch "$base/start"
 before=$(stat -c '%Y %s' "$result" 2>/dev/null || echo none)
 start=$(date +%s) rc=0
 out="$base/delegate.json"
-(cd "$root" && timeout "${minutes}m" "${cmd[@]}" </dev/null >"$out" 2>"$log") || rc=$?
+(cd "$workdir" && timeout "${minutes}m" "${cmd[@]}" </dev/null >"$out" 2>"$log") || rc=$?
 after=$(stat -c '%Y %s' "$result" 2>/dev/null || echo none)
 duration=$(( $(date +%s) - start ))
 ts=$(date -u +%Y-%m-%dT%H:%M:%SZ)
@@ -324,6 +368,10 @@ else
       cnt=$(jq 'length' "$result" 2>/dev/null || echo invalid)
       res_state="${cnt}_candidates"
       echo "result: $result ($cnt candidates)";;
+    research)
+      cp "$result" "$folder/$written"
+      res_state=written
+      echo "result: ${folder#"$root"/}/$written";;
   esac
 fi
 

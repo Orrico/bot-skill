@@ -20,6 +20,7 @@ by the role files.
 | result | changed files, each command with its real output, what was missing in the environment | `done` \| `partial` \| `blocked`; up to 5 send-backs | one per TASK | the executor; the MANAGER appends the validation | MANAGER, REVIEWER |
 | review | the real diff against the TASK, each criterion run, each condition mutated, findings | a suggested verdict | 0–65 (mandatory since 2026-11-09) | REVIEWER | MANAGER |
 | report | a review by kind (`--code`, `--design`, …) | rounds of the same subject | 1–28 | REVIEWER | MANAGER, `/bot learn` |
+| research | a folder of `reports/`: the request (a question, the hypothesis to attack, facts with their source, decisions in force, constraints), an audit of it, a case against, a case for, a report | each file written once; a later round is a new folder | none yet; few per project, assumed | RESEARCHER (the request); one delegate for each other file | the parts, each from a copy; the user; `/bot learn` |
 | knowledge | one lesson per file, an index line each | — | 0–17 | `/bot learn` only | every boot reads `INDEX.md` alone |
 | delegations | append-only JSONL telemetry (`delegations.jsonl`) | — | one row per `delegate.sh` call | `delegate.sh` | calibration, `/bot learn` |
 | standard files | the project's `README`, `AGENTS`, `DESIGN`, `BACKLOG`, `CHANGELOG` | — | 5 | MANAGER (what a TASK made true), ARCHITECT (decisions) | everyone |
@@ -35,6 +36,8 @@ in context. What is read, by whom, and when, decides where a rule goes:
 | `roles/MANAGER.md` | the MANAGER | every turn of a campaign |
 | `roles/REVIEWER.md` | the REVIEWER; alone, as a TASK's delegate | every turn of a review |
 | `roles/DEV.md`, `TESTER.md`, `WRITER.md`, `READER.md` | one delegate each, alone | every turn of a TASK |
+| `roles/RESEARCHER.md` | the RESEARCHER | every turn of a research's session |
+| `roles/researcher/<part>.md` | one delegate each, alone | every turn of a research's part |
 | `roles/<role>/auto.md`, `roles/manager/task.md`, `roles/manager/learn.md` | a role under AUTO; writing a TASK; a harvest | on demand |
 | `roles/reviews/<kind>.md`, `models.md` | a review by kind; the MANAGER picking a model | on demand |
 | `roles/templates/` | `new.sh` | when a file is created |
@@ -74,6 +77,24 @@ the user and recorded in `DESIGN.md` before the item is planned. AUTO is a
 layer over the MANAGER or the REVIEWER: it runs a confirmed scope without
 asking, inside a window of authorization, and logs each decision.
 
+A research runs beside the flow too, under the RESEARCHER alone. Each part
+is a delegate that sees a folder of its own with copies of what it reads:
+
+```
+ a question, a hypothesis
+       │
+       ▼
+ REQUEST (RESEARCHER, with the user) ── request.md
+       │
+       ▼
+ AUDIT (delegate) ── audit.md ──► the user changes the request or keeps each item, and confirms it
+       │
+       ├──► SKEPTIC (delegate, first) ── request.md ──► skeptic.md
+       ├──► PROPONENT (delegate, another CLI) ── request.md ──► proponent.md
+       ▼
+ SYNTHESIS (delegate) ── request.md, audit.md, skeptic.md, proponent.md ──► report.md
+```
+
 ## Decisions in force
 
 1. **The state of the work is in files, one writer each.** No role knows
@@ -99,8 +120,8 @@ asking, inside a window of authorization, and logs each decision.
    check per line: 37 of 41 classified send-backs were gaps of the TASK,
    most under the two densest paragraphs the list replaced.
 8. **Lean delegates with structured telemetry (`delegate.sh` alone):** all
-   delegations (TASK execution, TASK review, review by kind, and `READER`)
-   run through `delegate.sh` rather than native subagent tools, avoiding
+   delegations (TASK execution, TASK review, review by kind, `READER`, and
+   the parts of a research) run through `delegate.sh` rather than native subagent tools, avoiding
    silent alias drift and capturing uniform metrics. `claude` runs with its
    role's tools alone — no MCP, no skills — cutting fixed context from
    27.7k to 15.9k tokens (`--bare` reads only an API key, never the
@@ -136,3 +157,26 @@ asking, inside a window of authorization, and logs each decision.
     TASK-caused and first `executor` send-backs stay on the same tier.
 11. **A change meant to make the skill cheaper or more reliable** starts
     from the last record of `measurements/` and ends with a new one.
+12. **A research's judgement runs in delegates, each in a context of its
+    own.** The RESEARCHER's session writes the request and judges nothing:
+    it has talked with the user and read the knowledge index, which holds
+    preferences, and a model given the framing of who asks leans to it.
+    The request holds a question and, apart from it, the hypothesis to
+    attack, with facts that have a source and decisions in force; never
+    the answer expected. An audit reads its wording before anyone works on
+    it. The skeptic runs before any argument for the hypothesis exists,
+    and the proponent on another CLI where there is one: two sides in one
+    context anchor on the first, and one model on both sides errs the same
+    way twice. The synthesis is a delegate too, and keeps a bridge between
+    fields only with its whole dictionary. `delegate.sh research` holds
+    the separation by construction, not by a rule in prose (6): a part
+    runs in a temporary folder with copies of what it reads — `claude`
+    restricted to it and without a shell, `agy` with the project unbound
+    —, and a part out of order or already written is refused. The parts
+    search the web, so a request holds nothing that must not leave the
+    machine. A send-back carries a gap of form alone, since a gap that
+    argues brings one side into the other's context; a disagreement with a
+    report is a new round, audited again. A research is a folder of
+    `reports/`, with no number and no state, until its use says it needs
+    them. Given by the user on 2026-12-07; no part has run on a real model
+    yet (BACKLOG).

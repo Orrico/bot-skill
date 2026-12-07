@@ -19,9 +19,13 @@ replace `$ARGUMENTS` with the command's text, which `SKILL.md` allows for.
   another role leads the agent to open it; the exceptions are BASE, which the
   coordinators have read, and reading another file as material, said so in
   the text.
-- **Executors carry all they need.** DEV, TESTER, WRITER and READER are read
-  alone by a delegate, which may be any model in any tool: a rule they need
-  stays in them, even when the global rules or BASE say it already.
+- **Executors carry all they need.** DEV, TESTER, WRITER and READER, and
+  each part of `roles/researcher/`, are read alone by a delegate, which may
+  be any model in any tool: a rule they need stays in them, even when the
+  global rules or BASE say it already.
+- **A part of a research holds procedures alone:** no statistic, and no
+  citation of a paper, enters `roles/RESEARCHER.md` or `roles/researcher/`.
+  A figure there is repeated by every part as if it had been checked.
 - **What a session does not use stays out of the role's file.** The
   harvest and each role's run under AUTO are in `roles/<role>/`, read on
   demand: a rule the role needs in every session goes in its file, since
@@ -94,5 +98,5 @@ citation of a section that does not exist:
 
 ```
 awk 'FNR==1{b=0} /^ *```/{b=!b} !b && length>80 && !/^ *\|/ && !/^    / {print FILENAME":"FNR}' roles/*.md roles/*/*.md
-grep -rnoE '(BASE|MANAGER|ARCHITECT|REVIEWER|AUTO|READER|WORKER)(\.md)? §[0-9]+' roles scripts SKILL.md
+grep -rnoE '(BASE|MANAGER|ARCHITECT|REVIEWER|AUTO|READER|WORKER|RESEARCHER)(\.md)? §[0-9]+' roles scripts SKILL.md
 ```

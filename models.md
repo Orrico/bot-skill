@@ -41,6 +41,13 @@ delegations (BASE §5).
 |---|---|---|---|
 | `READER` | `haiku`, `high` | — | Conversation extraction into closed JSON in `/bot learn` |
 | coordinating roles | `opus`, `high` | `gemini-4-neon-high` | MANAGER, ARCHITECT, design, decisions, validation |
+| `RESEARCHER` | `opus`, `high` | `gemini-4-neon-high` | A research's skeptic, proponent and synthesis: by default the skeptic and the synthesis on `claude`, the proponent on `agy` |
+| `RESEARCHER-AUDIT` | `sonnet`, `high` | `gemini-4-hydrogen-high` | A research's audit of its request: on `agy` by default |
+
+The skeptic and the proponent of one research run on different CLIs
+whenever both are there: one model on both sides errs the same way twice.
+The synthesis shares a model with one of them, and by default it is the
+skeptic's, so that what it leans to is rejecting.
 
 ## Escalation on send-back and re-issue
 
@@ -74,14 +81,15 @@ delegations (BASE §5).
 - **`deep`** is for genuinely high-risk work or escalation after failure,
   not routine multi-file TASKs with exact steps.
 - **Single mechanism — `<bot>/scripts/delegate.sh`:** all delegations (TASK
-  execution, TASK review, review by kind, and `READER`) run through
+  execution, TASK review, review by kind, `READER`, and the parts of a
+  research) run through
   `delegate.sh`, not native subagent tools (`invoke_subagent` or Claude's Agent
   tool). Native subagent aliases drift across CLI releases (e.g. Gemini's
   `flash` resolved to Hydrogen while 3.8 Flash was listed), inherit ambient skills
   and MCPs, and bypass structured telemetry logging.
 - **Using `delegate.sh`:** pass `auto` (resolves the model and effort from this
-  file using the TASK's `tier:` and `critical_zone:`, the review kind, or
-  `READER`), a tier name from the tables above (to override or escalate), or a
+  file using the TASK's `tier:` and `critical_zone:`, the review kind,
+  `READER`, or the part of a research), a tier name from the tables above (to override or escalate), or a
   literal CLI model ID with `-e <low|medium|high|xhigh|max>` when needed. `-n`
   prints the resolved model without running. Every non-dry-run call appends one
   JSONL telemetry row to `<root>/.bot/delegations.jsonl` (overridable via

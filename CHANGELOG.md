@@ -47,6 +47,27 @@ user's word; the record is `measurements/2026-12-07-harvest-proposals.md`.
   the shape check, READER reads each extract whole before the next, and
   the reader's send-back prompt no longer says the gap is `lessons.jq`'s.
 
+A new role, at the user's word, apart from the harvest:
+
+- **RESEARCHER, a question and a hypothesis through four delegates.** The
+  role is to be tried here before another project takes it. Asking a model
+  to be impartial does not make it so, so the role works by where each
+  judgement runs: the session writes the request and judges nothing, and
+  an audit of the request's wording, a skeptic, a proponent and a
+  synthesis each run as a delegate reading one file of `roles/researcher/`
+  alone. `delegate.sh research <folder> <part>` gives a part a temporary
+  folder with copies of what it reads and brings its file back to a folder
+  of `.bot/reports/`; it refuses a part out of order or written twice.
+  `claude` runs there with `--restricted`, no shell and web search; `agy`
+  with the project unbound and `.bot/` hidden. `models.md` has the rows
+  `RESEARCHER` and `RESEARCHER-AUDIT`. The role files hold procedures
+  alone: the material the design came from carried figures nobody had
+  checked. Checked with stand-in CLIs that spend no quota: the order, what
+  a part sees (the request alone; no `skeptic.md`, knowledge or `.git` for
+  the proponent), a send-back, a part that writes nothing, the telemetry
+  rows, and the real `claude` taking the flags. No part has run on a real
+  model: that is the BACKLOG's item 4.
+
 ## 2026-11-24
 
 - **`READER` runs on `claude` by default, chosen by the user.** Over the
