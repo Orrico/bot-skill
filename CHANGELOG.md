@@ -2,6 +2,25 @@
 
 What changed in the skill, by date, and why. The commits hold the diffs.
 
+## 2026-12-08
+
+- **The RESEARCHER on one question worded both ways.** The second test
+  the first run left out; the record is
+  `measurements/2026-12-08-researcher-both-wordings.md`. One question of
+  another project ran as two researches whose requests differ in the
+  hypothesis alone, one the negation of the other. The two reports agree:
+  on each reading of the point the request left open their verdicts are
+  each other's negation, both end `open`, and the search, the class of
+  models where it is complete and what it misses are the same. Both
+  syntheses read first the side that argued for the hypothesis, opposite
+  in the two, and neither report leans to it. One context on the bare
+  question reached the same answer in a third of the time, with its
+  constructions given as theorems and its sources unchecked: what the
+  four parts add is the grading of each source and of what stays open.
+  Neither synthesis wrote its claims before it opened a side, which the
+  role asks and nothing holds. No role file changed; the BACKLOG takes
+  the order of the synthesis' reading as an item to decide.
+
 ## 2026-12-07
 
 What a harvest of fifteen rounds proposed for the skill, applied at the
