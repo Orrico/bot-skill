@@ -133,6 +133,13 @@ which files of the TASK already held changes.
     under `/tmp` cited in the result is under that folder, which a review
     of the TASK by `delegate.sh` is given to read. Use `delegate.sh
     <root> reader <folder> <claude|agy> auto` for the `/bot learn` reader.
+- **What runs at the same time is yours to judge.** `delegate.sh` refuses
+  only a second delegate on the same TASK, and names the others running on
+  the project. Two run together when their files do not meet and neither's
+  build or tests read what the other is changing: a mutation run beside an
+  executor at work on the same code fails for the executor's half-written
+  change, not for the mutation. In a review's "Files" table, a file
+  another delegate changed meanwhile is not an undeclared change.
 - **A review by delegation** uses the review tier of `<bot>/models.md`
   (derived from the TASK's `tier` and `critical_zone` unless overridden),
   with the same approval and mechanism; with `delegate.sh`: `delegate.sh

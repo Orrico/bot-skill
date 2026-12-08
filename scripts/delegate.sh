@@ -19,7 +19,9 @@
 # RESEARCHER-AUDIT by the part). -e sets or overrides reasoning effort
 # (low|medium|high|xhigh|max). -n resolves and validates without running. Prints the delegate's status line, what it wrote, the log paths,
 # and the session's tokens and turns; appends one JSONL telemetry record to
-# <root>/.bot/delegations.jsonl (or $BOT_TELEMETRY_LOG); exits 1 when it wrote nothing. claude runs
+# <root>/.bot/delegations.jsonl (or $BOT_TELEMETRY_LOG); exits 1 when it wrote nothing. Refuses a
+# target another delegate is on, a TASK's execution and its review being one target; prints the
+# other delegates running on the project and keeps them in the record (`concurrent`). claude runs
 # with the tools of a role's work alone (no web, MCP, skills or background tasks; for a research,
 # restricted to its folder, with no shell and with web search); agy runs with slash commands
 # disabled and JSON output. -w gives the delegate a directory outside the project to
@@ -240,9 +242,18 @@ if [ "$dry_run" -eq 1 ]; then
 fi
 command -v "$cli" >/dev/null || { echo "$cli not found in PATH" >&2; exit 2; }
 
-lock="${TMPDIR:-/tmp}/bot-delegate-$(printf %s "$root" | md5sum | cut -c1-12).lock"
-exec 9>"$lock"
-flock -n 9 || { echo "another delegate is running on $root" >&2; exit 2; }
+# One lock per target, so a TASK's execution and its review share one. Opened for append: a
+# truncating open would erase the holder's line before it is read.
+locks="${TMPDIR:-/tmp}/bot-delegate-$(printf %s "$root" | md5sum | cut -c1-12)"
+lock="$locks-$(printf %s "$target" | md5sum | cut -c1-12).lock"
+exec 9>>"$lock"
+flock -n 9 || { echo "another delegate is running on this target: $(cat "$lock")" >&2; exit 2; }
+echo "$mode $target, $cli $model, pid $$, since $(date +%H:%M)" >"$lock"
+concurrent=()
+for other in "$locks"-*.lock; do
+  [ "$other" = "$lock" ] || flock -n "$other" true || concurrent+=("$(cat "$other")")
+done
+[ ${#concurrent[@]} -eq 0 ] || printf 'also running on the project: %s\n' "${concurrent[@]}"
 
 base=$(mktemp -d -p /tmp) && log="$base/delegate.log"
 workdir="$root"
@@ -320,7 +331,7 @@ touch "$base/start"
 before=$(stat -c '%Y %s' "$result" 2>/dev/null || echo none)
 start=$(date +%s) rc=0
 out="$base/delegate.json"
-(cd "$workdir" && timeout "${minutes}m" "${cmd[@]}" </dev/null >"$out" 2>"$log") || rc=$?
+(cd "$workdir" && timeout "${minutes}m" "${cmd[@]}" </dev/null >"$out" 2>"$log" 9>&-) || rc=$?
 after=$(stat -c '%Y %s' "$result" 2>/dev/null || echo none)
 duration=$(( $(date +%s) - start ))
 ts=$(date -u +%Y-%m-%dT%H:%M:%SZ)
@@ -353,7 +364,7 @@ fi
 
 res_state="not_written" exit_code=0
 if [ -n "$kind" ]; then
-  reports=$(find "$root/.bot/reports" -mindepth 1 -maxdepth 1 -newer "$base/start" 2>/dev/null | sed "s|^$root/||")
+  reports=$(find "$root/.bot/reports" -mindepth 1 -maxdepth 1 -name "*-$kind-*" -newer "$base/start" 2>/dev/null | sed "s|^$root/||")
   if [ -n "$reports" ]; then
     res_state="$reports"
     echo "result: $reports"
@@ -406,12 +417,14 @@ if [ -n "${BOT_TELEMETRY_LOG:-}" ] || [ -d "$root/.bot" ]; then
     --argjson cost_usd "$cost_usd" \
     --arg result "$res_state" \
     --arg executor_tmp "$executor_tmp" \
+    --arg concurrent "$(printf '%s\n' ${concurrent[@]+"${concurrent[@]}"})" \
     '{ts:$ts, project:$project, mode:$mode, target:$target, send_back:$send_back, cli:$cli,
       tier:(if $tier == "" then null else $tier end), model:$model,
       model_used:(if $model_used == "" then null else $model_used end),
       effort:(if $effort == "" then null else $effort end), exit:$exit, duration_s:$duration_s,
       turns:$turns, input_new:$input_new, input_cached:$input_cached, output:$output,
       thinking:$thinking, cost_usd:$cost_usd, result:$result,
-      executor_tmp:(if $executor_tmp == "" then null else $executor_tmp end)}' >>"$telemetry"
+      executor_tmp:(if $executor_tmp == "" then null else $executor_tmp end),
+      concurrent:($concurrent | split("\n") | map(select(. != "")))}' >>"$telemetry"
 fi
 exit "$exit_code"

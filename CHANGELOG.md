@@ -4,6 +4,22 @@ What changed in the skill, by date, and why. The commits hold the diffs.
 
 ## 2026-12-08
 
+- **Delegates run side by side, and the MANAGER judges which.**
+  `delegate.sh` held one lock for a project, whatever the mode: twice a
+  MANAGER was refused a delegate that could have run, a review by kind
+  beside another of the same document, and an execution beside a review
+  by kind. The lock is now one for each target, a TASK's execution and
+  its review sharing it, so the script refuses only the same target
+  twice; it prints the other delegates running on the project and keeps
+  them in the telemetry row (`concurrent`), and MANAGER §5 says when two
+  may run together. Two faults went with it: the lock passed to the
+  delegate's children, so a process an executor left running kept the
+  project refused after the delegate ended, and a review by kind counted
+  as its own any report written meanwhile, where it now counts those of
+  its kind. Tried with a stub for `claude` on a throwaway project: a
+  review by kind ran beside an execution and named it, a second delegate
+  on the TASK and a review beside its send-back were refused, and a TASK
+  was delegated again while a process of its executor still ran.
 - **The RESEARCHER on one question worded both ways.** The second test
   the first run left out; the record is
   `measurements/2026-12-08-researcher-both-wordings.md`. One question of

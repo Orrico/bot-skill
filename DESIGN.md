@@ -136,7 +136,13 @@ is a delegate that sees a folder of its own with copies of what it reads:
    `agy` execution's row keeps the folder that was its `/tmp`
    (`executor_tmp`), and a review of that TASK is given each one that
    still exists, read-only: the logs a result cites are there, not under
-   the host's `/tmp`.
+   the host's `/tmp`. What runs at the same time is the MANAGER's to
+   judge, who knows what each delegate touches: `delegate.sh` refuses only
+   a second delegate on one target, a TASK's execution and its review
+   being one, names the others running on the project and keeps them in
+   the row (`concurrent`). A lock on the whole project refused a review by
+   kind beside an execution, which only reads, and stayed held by a
+   process an executor left behind.
 9. **Send-backs and anti-loop:** 2 per TASK; 3 to 5 only on the user's word,
    never under AUTO; `delegate.sh` refuses the 6th. Each `## Send-back N`
    section begins with `Gap: <verbatim gap received>` so the reviewer sees
