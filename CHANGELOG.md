@@ -240,7 +240,7 @@ A new role, at the user's word, apart from the harvest:
   same bar. `roles/REVIEWER.md` §3 step 5 reads the diff against it: a
   rule missed is a finding, a preference no rule states a note, since a
   reviewer asked for problems always finds one.
-- **Two pre-handover checks from CAMPAIGN-020 round 19 of ARC.** Check 4
+- **Two pre-handover checks from a round of project A.** Check 4
   of `roles/manager/task.md`: a setting, a hook or a service a test turns
   on for the first time in its file is run there on the real tool before
   the handover — a test that first set a bound ran a hook no test had run,
